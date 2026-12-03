@@ -4,7 +4,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 
 public class GraphNotOriented<T> extends Graph<T> {
-
     // arco di supporto per kruskal
     private static class Edge<T> implements Comparable<Edge<T>> {
         T source;
@@ -50,8 +49,8 @@ public class GraphNotOriented<T> extends Graph<T> {
         for (T u : keys) {
             ArrayList<Adiacenza<T>> adj = new ArrayList<>(nodes.get(u).values());
             for (Adiacenza<T> a : adj) {
-                if (!elaborati.contains(a.nodo())) {
-                    edges.add(new Edge<>(u, a.nodo(), a.peso()));
+                if (!elaborati.contains(a.getNodo())) {
+                    edges.add(new Edge<>(u, a.getNodo(), a.getPeso()));
                 }
             }
             elaborati.add(u);
@@ -96,8 +95,8 @@ public class GraphNotOriented<T> extends Graph<T> {
             for (T u : ins) {
                 ArrayList<Adiacenza<T>> adj = new ArrayList<>(nodes.get(u).values());
                 for (Adiacenza<T> a : adj) {
-                    if (!inseriti.contains(a.nodo())
-                            && (migliore == null || a.peso() < migliore.peso())) {
+                    if (!inseriti.contains(a.getNodo())
+                            && (migliore == null || a.getPeso() < migliore.getPeso())) {
                         from = u;
                         migliore = a;
                     }
@@ -106,8 +105,8 @@ public class GraphNotOriented<T> extends Graph<T> {
 
             if (migliore == null) break;
 
-            mst.addEdge(from, migliore.nodo(), migliore.peso());
-            inseriti.add(migliore.nodo());
+            mst.addEdge(from, migliore.getNodo(), migliore.getPeso());
+            inseriti.add(migliore.getNodo());
         }
 
         return mst;

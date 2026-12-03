@@ -1,7 +1,30 @@
-void main() {
+void main() throws IOException {
+    Client client = new Client();
+    client.sendMessage("MOVE,00,01");
     IO.println("1. TEST GRAFO ORIENTATO ");
 
-    GraphOriented<String> go = getStringGraphOriented();
+    GraphOriented<String> go = new GraphOriented<>();
+
+    go.addNode("A");
+    go.addNode("B");
+    go.addNode("C");
+    go.addNode("D");
+    go.addNode("E");
+    go.addNode("F");
+
+    go.addEdge("A", "B", 2);
+    go.addEdge("B", "C", 7);
+    go.addEdge("A", "D", 9);
+    go.addEdge("A", "F", 20);
+    go.addEdge("B", "D", 6);
+    go.addEdge("B", "C", 3);
+    go.addEdge("C", "D", 1);
+    go.addEdge("C", "E", 8);
+    go.addEdge("D", "E", 4);
+    go.addEdge("D", "F", 3);
+    go.addEdge("E", "F", 2);
+    go.addEdge("E", "C", 1);
+    go.addEdge("F", "D", 3);
 
 
     IO.println(" Struttura del Grafo Orientato ");
@@ -55,32 +78,6 @@ void main() {
     IO.println("\n Struttura del MST");
     IO.print(mstKru);
 
-}
-
-private static GraphOriented<String> getStringGraphOriented() {
-    GraphOriented<String> go = new GraphOriented<>();
-
-    go.addNode("A");
-    go.addNode("B");
-    go.addNode("C");
-    go.addNode("D");
-    go.addNode("E");
-    go.addNode("F");
-
-    go.addEdge("A", "B", 2);
-    go.addEdge("B", "C", 7);
-    go.addEdge("A", "D", 9);
-    go.addEdge("A", "F", 20);
-    go.addEdge("B", "D", 6);
-    go.addEdge("B", "C", 3);
-    go.addEdge("C", "D", 1);
-    go.addEdge("C", "E", 8);
-    go.addEdge("D", "E", 4);
-    go.addEdge("D", "F", 3);
-    go.addEdge("E", "F", 2);
-    go.addEdge("E", "C", 1);
-    go.addEdge("F", "D", 3);
-    return go;
 }
 
 private static void stampaRisultatiDistanze(HashMap<String, Distance<String>> mappaRisultati) {
