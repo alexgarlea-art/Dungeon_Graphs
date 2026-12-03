@@ -1,11 +1,11 @@
 import java.util.HashMap;
 
 public class Nodo<T> {
-    private final T value;
-    private final HashMap<T, Float> adjacencies;
+    private T value;
+    private HashMap<T, Float> adjacencies;
 
-    public Nodo(T value) {
-        this.value = value;
+    public Nodo(T v) {
+        this.value = v;
         this.adjacencies = new HashMap<>();
     }
 

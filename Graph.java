@@ -19,18 +19,19 @@ public abstract class Graph<T> {
 
     @Override
     public String toString() {
-        StringBuilder res = new StringBuilder();
+        String res = "";
 
         ArrayList<T> keys = new ArrayList<>(nodes.keySet());
-        for (T u : keys) {
-            res.append(u).append(" - [ ");
+        for (int i = 0; i < keys.size(); i++) {
+            T u = keys.get(i);
+            res += u + " - [ ";
             ArrayList<Adiacenza<T>> adj = new ArrayList<>(nodes.get(u).values());
-            for (Adiacenza<T> tAdiacenza : adj) {
-                res.append(tAdiacenza).append(" ");
+            for (int j = 0; j < adj.size(); j++) {
+                res += adj.get(j) + " ";
             }
-            res.append("]\n");
+            res += "]\n";
         }
 
-        return res.toString();
+        return res;
     }
 }
