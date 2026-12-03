@@ -2,7 +2,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
-import java.io.PrintWriter;         
+import java.io.PrintWriter;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 
@@ -13,7 +13,7 @@ public class Client implements AutoCloseable {
     private boolean loggedIn;
 
     public void start() throws IOException {
-        start("192.168.4.44", 9000);
+        start("localhost", 9000);
     }
 
     public void start(String host, int port) throws IOException {
@@ -56,9 +56,7 @@ public class Client implements AutoCloseable {
         } else if (risposta.startsWith("MAP")) {
             datiMappa = risposta.substring(3).trim();
 
-            if (datiMappa.startsWith(",")
-                    || datiMappa.startsWith(":")
-                    || datiMappa.startsWith(" ")) {
+            if (datiMappa.startsWith(",") || datiMappa.startsWith(":")) {
                 datiMappa = datiMappa.substring(1).trim();
             }
         } else {
@@ -73,6 +71,8 @@ public class Client implements AutoCloseable {
         return DungeonMap.parse(datiMappa);
     }
 
+    // Restituisce la risposta così com'è, anche se è un ERROR:
+    // decide il chiamante come gestirla.
     public String sendCommand(String comando) throws IOException {
         if (!loggedIn) {
             throw new IllegalStateException("Effettuare il login prima di inviare comandi");
@@ -83,9 +83,6 @@ public class Client implements AutoCloseable {
 
         if (risposta == null) {
             throw new IOException("Connessione chiusa dal server");
-        }
-        if (risposta.startsWith("ERROR")) {
-            throw new IOException("Errore del server: " + risposta);
         }
 
         return risposta;

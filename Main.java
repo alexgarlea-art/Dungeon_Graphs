@@ -1,6 +1,4 @@
-void main() throws IOException {
-    Client client = new Client();
-    client.sendMessage("MOVE,00,01");
+void main() {
     IO.println("1. TEST GRAFO ORIENTATO ");
 
     GraphOriented<String> go = new GraphOriented<>();
@@ -17,7 +15,7 @@ void main() throws IOException {
     go.addEdge("A", "D", 9);
     go.addEdge("A", "F", 20);
     go.addEdge("B", "D", 6);
-    go.addEdge("B", "C", 3);
+    go.addEdge("B", "C", 3); // sovrascrive il peso 7
     go.addEdge("C", "D", 1);
     go.addEdge("C", "E", 8);
     go.addEdge("D", "E", 4);
@@ -26,22 +24,16 @@ void main() throws IOException {
     go.addEdge("E", "C", 1);
     go.addEdge("F", "D", 3);
 
-
     IO.println(" Struttura del Grafo Orientato ");
     IO.print(go);
 
     IO.println(" Esecuzione Dijkstra (Sorgente: A) ");
-
-
-    HashMap<String, Distance<String>> resDijkstra = go.dijkstra("A");
-    stampaRisultatiDistanze(resDijkstra);
+    stampaRisultatiDistanze(go.dijkstra("A"));
 
     IO.println(" Esecuzione Bellman-Ford (Sorgente: A) ");
-    HashMap<String, Distance<String>> resBellman = go.bellman_ford("A");
-    stampaRisultatiDistanze(resBellman);
+    stampaRisultatiDistanze(go.bellman_ford("A"));
 
-
-    IO.println("2. TEST GRAFO NON ORIENTATO (Algoritmo di Prim)");
+    IO.println("2. TEST GRAFO NON ORIENTATO (Prim e Kruskal)");
 
     GraphNotOriented<String> gno = new GraphNotOriented<>();
 
@@ -51,7 +43,6 @@ void main() throws IOException {
     gno.addNode("D");
     gno.addNode("E");
     gno.addNode("F");
-
 
     gno.addEdge("A", "B", 1);
     gno.addEdge("A", "C", 3);
@@ -77,7 +68,6 @@ void main() throws IOException {
 
     IO.println("\n Struttura del MST");
     IO.print(mstKru);
-
 }
 
 private static void stampaRisultatiDistanze(HashMap<String, Distance<String>> mappaRisultati) {
@@ -86,11 +76,12 @@ private static void stampaRisultatiDistanze(HashMap<String, Distance<String>> ma
         return;
     }
 
-    mappaRisultati.forEach((nodoDestinazione, infoDistanza) -> {
-        String distStr = (infoDistanza.getDistance() == Float.MAX_VALUE) ? "Infinito" : String.valueOf(infoDistanza.getDistance());
-        String prevStr = (infoDistanza.getPrev() == null) ? "Nessuno" : infoDistanza.getPrev();
-        IO.println("Nodo [" + nodoDestinazione + "] -> Distanza Totale: " + distStr + ", Nodo Precedente: " + prevStr);
+    mappaRisultati.forEach((nodo, info) -> {
+        String distStr = (info.getDistance() == Float.POSITIVE_INFINITY)
+                ? "Infinito" : String.valueOf(info.getDistance());
+        String prevStr = (info.getPrev() == null) ? "Nessuno" : info.getPrev();
+        IO.println("Nodo [" + nodo + "] -> Distanza Totale: " + distStr
+                + ", Nodo Precedente: " + prevStr);
     });
     IO.println();
-
 }
