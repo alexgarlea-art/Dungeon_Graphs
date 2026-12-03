@@ -19,7 +19,7 @@ public final class DungeonMap {
         }
 
         DungeonMap mappa = new DungeonMap();
-        String[] nodi = testo.trim().split("\\]");
+        String[] nodi = testo.trim().split("]");
 
         for (String nodoTesto : nodi) {
             nodoTesto = nodoTesto.trim();
@@ -104,7 +104,7 @@ public final class DungeonMap {
         String corrente = destinazione;
 
         while (corrente != null) {
-            percorso.add(0, corrente);
+            percorso.addFirst(corrente);
             if (corrente.equals(partenza)) {
                 break;
             }
@@ -113,7 +113,7 @@ public final class DungeonMap {
             corrente = informazioni == null ? null : informazioni.getPrev();
         }
 
-        if (percorso.isEmpty() || !percorso.get(0).equals(partenza)) {
+        if (percorso.isEmpty() || !percorso.getFirst().equals(partenza)) {
             return new ArrayList<>();
         }
 
@@ -123,7 +123,6 @@ public final class DungeonMap {
     /**
      * Calcola l'albero di copertura minimo della componente connessa
      * contenente la radice indicata, usando l'algoritmo di Prim.
-     *
      * Gli archi ricevuti dalla mappa sono convertiti in archi non orientati.
      * Se la mappa contiene lo stesso arco in entrambe le direzioni con pesi
      * diversi, viene usato il peso minore.
@@ -150,7 +149,7 @@ public final class DungeonMap {
             String sorgente = entry.getKey();
 
             for (Adiacenza<String> adiacenza : entry.getValue().values()) {
-                String destinazione = adiacenza.getNodo();
+                String destinazione = adiacenza.nodo();
 
                 String primo = sorgente.compareTo(destinazione) <= 0
                         ? sorgente : destinazione;
@@ -160,8 +159,8 @@ public final class DungeonMap {
 
                 Float pesoEsistente = pesiArchi.get(chiave);
                 if (pesoEsistente == null
-                        || adiacenza.getPeso() < pesoEsistente) {
-                    pesiArchi.put(chiave, adiacenza.getPeso());
+                        || adiacenza.peso() < pesoEsistente) {
+                    pesiArchi.put(chiave, adiacenza.peso());
                 }
             }
         }

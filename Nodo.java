@@ -1,8 +1,8 @@
 import java.util.HashMap;
 
 public class Nodo<T> {
-    private T value;
-    private HashMap<T, Float> adjacencies;
+    private final T value;
+    private final HashMap<T, Float> adjacencies;
 
     public Nodo(T v) {
         this.value = v;
@@ -28,7 +28,7 @@ public class Nodo<T> {
         if (!(key instanceof Nodo)) {
             return false;
         }
-        Nodo altro = (Nodo) key;
+        Nodo<T> altro = (Nodo<T>) key;
         return value.equals(altro.value);
     }
 

@@ -61,7 +61,7 @@ public class Map extends GraphOriented<String> {
         ArrayList<String> path = new ArrayList<>();
         String cur = dest;
         while (cur != null) {
-            path.add(0, cur);
+            path.addFirst(cur);
             if (cur.equals(source)) break;
             cur = dist.get(cur).getPrev();
         }
