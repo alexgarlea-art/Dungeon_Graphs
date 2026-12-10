@@ -1,3 +1,5 @@
+package Graphs;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -79,7 +81,7 @@ public class GraphNotOriented<T> extends Graph<T> {
     // Albero di copertura minimo della componente connessa che contiene radix
     public GraphNotOriented<T> prim(T radix) {
         if (!nodes.containsKey(radix)) {
-            throw new IllegalArgumentException("Nodo radice inesistente: " + radix);
+            throw new IllegalArgumentException("Graphs.Nodo radice inesistente: " + radix);
         }
 
         GraphNotOriented<T> mst = new GraphNotOriented<>();

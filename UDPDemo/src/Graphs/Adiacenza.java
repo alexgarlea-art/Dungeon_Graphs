@@ -1,3 +1,5 @@
+package Graphs;
+
 public class Adiacenza<T> {
     private final T nodo;
     private final float peso;

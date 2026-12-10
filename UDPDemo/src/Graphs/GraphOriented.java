@@ -1,3 +1,5 @@
+package Graphs;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -13,7 +15,7 @@ public class GraphOriented<T> extends Graph<T> {
 
     public HashMap<T, Distance<T>> bellman_ford(T source) {
         if (!nodes.containsKey(source)) {
-            throw new IllegalArgumentException("Nodo sorgente inesistente: " + source);
+            throw new IllegalArgumentException("Graphs.Nodo sorgente inesistente: " + source);
         }
 
         ArrayList<T> keys = new ArrayList<>(nodes.keySet());
@@ -56,7 +58,7 @@ public class GraphOriented<T> extends Graph<T> {
 
     public HashMap<T, Distance<T>> dijkstra(T source) {
         if (!nodes.containsKey(source)) {
-            throw new IllegalArgumentException("Nodo sorgente inesistente: " + source);
+            throw new IllegalArgumentException("Graphs.Nodo sorgente inesistente: " + source);
         }
 
         ArrayList<T> keys = new ArrayList<>(nodes.keySet());

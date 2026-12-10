@@ -1,4 +1,7 @@
-private static final String HOST = "localhost"; // verificare: Client usa .44
+import TCPDemo.Client;
+import TCPDemo.DungeonMap;
+
+private static final String HOST = "localhost"; // verificare: TCPDemo.Client usa .44
 private static final int PORTA = 9000;
 
 void main(String[] args) throws IOException {

@@ -1,3 +1,5 @@
+package Graphs;
+
 import java.util.HashMap;
 
 public class Nodo<T> {

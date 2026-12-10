@@ -1,3 +1,5 @@
+package TCPDemo;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -30,7 +32,7 @@ public final class DungeonMap {
             int parentesi = nodoTesto.indexOf('[');
             if (parentesi < 0) {
                 throw new IllegalArgumentException(
-                        "Nodo senza lista di adiacenze: " + nodoTesto);
+                        "Graphs.Nodo senza lista di adiacenze: " + nodoTesto);
             }
 
             String sorgente = nodoTesto.substring(0, parentesi).trim();
@@ -47,7 +49,7 @@ public final class DungeonMap {
                 String[] dati = adiacenza.trim().split(":");
                 if (dati.length != 2) {
                     throw new IllegalArgumentException(
-                            "Adiacenza non valida '" + adiacenza
+                            "Graphs.Adiacenza non valida '" + adiacenza
                                     + "' nel nodo " + sorgente);
                 }
 
@@ -93,11 +95,11 @@ public final class DungeonMap {
     public List<String> shortestPath(String partenza, String destinazione) {
         if (doesntContainNode(partenza)) {
             throw new IllegalArgumentException(
-                    "Nodo sorgente inesistente: " + partenza);
+                    "Graphs.Nodo sorgente inesistente: " + partenza);
         }
         if (doesntContainNode(destinazione)) {
             throw new IllegalArgumentException(
-                    "Nodo destinazione inesistente: " + destinazione);
+                    "Graphs.Nodo destinazione inesistente: " + destinazione);
         }
 
         HashMap<String, Distance<String>> distanze = graph.dijkstra(partenza);
@@ -131,7 +133,7 @@ public final class DungeonMap {
     public GraphNotOriented<String> minimumSpanningTreeFrom(String radice) {
         if (doesntContainNode(radice)) {
             throw new IllegalArgumentException(
-                    "Nodo radice inesistente nella mappa: " + radice);
+                    "Graphs.Nodo radice inesistente nella mappa: " + radice);
         }
 
         GraphNotOriented<String> grafoNonOrientato =

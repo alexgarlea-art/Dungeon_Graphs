@@ -1,3 +1,6 @@
+import TCPDemo.Client;
+import TCPDemo.DungeonMap;
+
 void main(String[] args) throws Exception {
     int personaggio = args.length > 0 ? Integer.parseInt(args[0]) : 0;
 

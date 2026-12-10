@@ -1,3 +1,7 @@
+import Graphs.Distance;
+import Graphs.GraphNotOriented;
+import Graphs.GraphOriented;
+
 void main() {
     IO.println("1. TEST GRAFO ORIENTATO ");
 
@@ -80,8 +84,8 @@ private static void stampaRisultatiDistanze(HashMap<String, Distance<String>> ma
         String distStr = (info.getDistance() == Float.POSITIVE_INFINITY)
                 ? "Infinito" : String.valueOf(info.getDistance());
         String prevStr = (info.getPrev() == null) ? "Nessuno" : info.getPrev();
-        IO.println("Nodo [" + nodo + "] -> Distanza Totale: " + distStr
-                + ", Nodo Precedente: " + prevStr);
+        IO.println("Graphs.Nodo [" + nodo + "] -> Distanza Totale: " + distStr
+                + ", Graphs.Nodo Precedente: " + prevStr);
     });
     IO.println();
 }

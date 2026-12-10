@@ -1,3 +1,5 @@
+package Graphs;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 
@@ -41,7 +43,7 @@ public class Map extends GraphOriented<String> {
 
     private String[] buildPath(HashMap<String, Distance<String>> dist, String source, String dest) {
         if (!nodes.containsKey(dest)) {
-            throw new IllegalArgumentException("Nodo destinazione inesistente: " + dest);
+            throw new IllegalArgumentException("Graphs.Nodo destinazione inesistente: " + dest);
         }
         if (dist.get(dest).getDistance() == Float.POSITIVE_INFINITY) {
             return new String[0];
