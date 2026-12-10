@@ -1,9 +1,9 @@
-package UDPdemo;
+package UDPDemo;
 
 public class Main {
     static void main(String[] args){
         try{
-            new UDPThread().start();
+            new UDPdemo.UDPThread().start();
             UDPClient client = new UDPClient();
 
             client.sendData("CIAO");

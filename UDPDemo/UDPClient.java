@@ -1,4 +1,4 @@
-package UDPdemo;
+package UDPDemo;
 
 import java.net.*;
 
