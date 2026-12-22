@@ -1,10 +1,21 @@
 package Graphs;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
+import java.util.PriorityQueue;
 
 public class GraphOriented<T> extends Graph<T> {
+
+    private static class QueueEntry<T> {
+        private final T node;
+        private final float distance;
+
+        private QueueEntry(T node, float distance) {
+            this.node = node;
+            this.distance = distance;
+        }
+    }
 
     @Override
     public void addEdge(T source, T dest, float weight) {
@@ -15,23 +26,25 @@ public class GraphOriented<T> extends Graph<T> {
 
     public HashMap<T, Distance<T>> bellman_ford(T source) {
         if (!nodes.containsKey(source)) {
-            throw new IllegalArgumentException("Graphs.Nodo sorgente inesistente: " + source);
+            throw new IllegalArgumentException("Nodo sorgente inesistente: " + source);
         }
 
         ArrayList<T> keys = new ArrayList<>(nodes.keySet());
 
         HashMap<T, Distance<T>> dist = new HashMap<>();
-        for (T key : keys) {
-            dist.put(key, new Distance<>(null, Float.POSITIVE_INFINITY));
+        for (int i = 0; i < keys.size(); i++) {
+            dist.put(keys.get(i), new Distance<>(null, Float.POSITIVE_INFINITY));
         }
         dist.get(source).setDistance(0);
 
         for (int i = 1; i < keys.size(); i++) {
             boolean modificato = false;
-            for (T u : keys) {
+            for (int j = 0; j < keys.size(); j++) {
+                T u = keys.get(j);
                 if (dist.get(u).getDistance() == Float.POSITIVE_INFINITY) continue;
                 ArrayList<Adiacenza<T>> adj = new ArrayList<>(nodes.get(u).values());
-                for (Adiacenza<T> a : adj) {
+                for (int k = 0; k < adj.size(); k++) {
+                    Adiacenza<T> a = adj.get(k);
                     float nd = dist.get(u).getDistance() + a.getPeso();
                     if (nd < dist.get(a.getNodo()).getDistance()) {
                         dist.get(a.getNodo()).setDistance(nd);
@@ -43,10 +56,12 @@ public class GraphOriented<T> extends Graph<T> {
             if (!modificato) break;
         }
 
-        for (T u : keys) {
+        for (int j = 0; j < keys.size(); j++) {
+            T u = keys.get(j);
             if (dist.get(u).getDistance() == Float.POSITIVE_INFINITY) continue;
             ArrayList<Adiacenza<T>> adj = new ArrayList<>(nodes.get(u).values());
-            for (Adiacenza<T> a : adj) {
+            for (int k = 0; k < adj.size(); k++) {
+                Adiacenza<T> a = adj.get(k);
                 if (dist.get(u).getDistance() + a.getPeso() < dist.get(a.getNodo()).getDistance()) {
                     throw new IllegalStateException("Il grafo contiene un ciclo negativo");
                 }
@@ -58,41 +73,39 @@ public class GraphOriented<T> extends Graph<T> {
 
     public HashMap<T, Distance<T>> dijkstra(T source) {
         if (!nodes.containsKey(source)) {
-            throw new IllegalArgumentException("Graphs.Nodo sorgente inesistente: " + source);
+            throw new IllegalArgumentException("Nodo sorgente inesistente: " + source);
         }
 
         ArrayList<T> keys = new ArrayList<>(nodes.keySet());
 
         HashMap<T, Distance<T>> dist = new HashMap<>();
-        for (T key : keys) {
-            dist.put(key, new Distance<>(null, Float.POSITIVE_INFINITY));
+        for (int i = 0; i < keys.size(); i++) {
+            dist.put(keys.get(i), new Distance<>(null, Float.POSITIVE_INFINITY));
         }
         dist.get(source).setDistance(0);
 
-        HashSet<T> visitati = new HashSet<>();
+        PriorityQueue<QueueEntry<T>> coda = new PriorityQueue<>(
+                Comparator.comparingDouble(entry -> entry.distance));
+        coda.add(new QueueEntry<>(source, 0));
 
-        while (visitati.size() < keys.size()) {
-            T u = null;
-            for (T n : keys) {
-                if (!visitati.contains(n)
-                        && (u == null || dist.get(n).getDistance() < dist.get(u).getDistance())) {
-                    u = n;
-                }
+        while (!coda.isEmpty()) {
+            QueueEntry<T> corrente = coda.remove();
+            if (corrente.distance > dist.get(corrente.node).getDistance()) {
+                continue;
             }
 
-            if (dist.get(u).getDistance() == Float.POSITIVE_INFINITY) break;
-
-            visitati.add(u);
-
-            ArrayList<Adiacenza<T>> adj = new ArrayList<>(nodes.get(u).values());
-            for (Adiacenza<T> a : adj) {
+            ArrayList<Adiacenza<T>> adj =
+                    new ArrayList<>(nodes.get(corrente.node).values());
+            for (int k = 0; k < adj.size(); k++) {
+                Adiacenza<T> a = adj.get(k);
                 if (a.getPeso() < 0) {
                     throw new IllegalStateException("Dijkstra non ammette pesi negativi");
                 }
-                float nd = dist.get(u).getDistance() + a.getPeso();
+                float nd = corrente.distance + a.getPeso();
                 if (nd < dist.get(a.getNodo()).getDistance()) {
                     dist.get(a.getNodo()).setDistance(nd);
-                    dist.get(a.getNodo()).setPrev(u);
+                    dist.get(a.getNodo()).setPrev(corrente.node);
+                    coda.add(new QueueEntry<>(a.getNodo(), nd));
                 }
             }
         }

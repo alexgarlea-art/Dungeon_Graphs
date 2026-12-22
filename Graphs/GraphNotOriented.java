@@ -48,9 +48,11 @@ public class GraphNotOriented<T> extends Graph<T> {
         // lista degli archi, ognuno una sola volta
         ArrayList<Edge<T>> edges = new ArrayList<>();
         HashSet<T> elaborati = new HashSet<>();
-        for (T u : keys) {
+        for (int i = 0; i < keys.size(); i++) {
+            T u = keys.get(i);
             ArrayList<Adiacenza<T>> adj = new ArrayList<>(nodes.get(u).values());
-            for (Adiacenza<T> a : adj) {
+            for (int j = 0; j < adj.size(); j++) {
+                Adiacenza<T> a = adj.get(j);
                 if (!elaborati.contains(a.getNodo())) {
                     edges.add(new Edge<>(u, a.getNodo(), a.getPeso()));
                 }
@@ -61,12 +63,13 @@ public class GraphNotOriented<T> extends Graph<T> {
 
         HashMap<T, T> parent = new HashMap<>();
         GraphNotOriented<T> mst = new GraphNotOriented<>();
-        for (T key : keys) {
-            parent.put(key, key);
-            mst.addNode(key);
+        for (int i = 0; i < keys.size(); i++) {
+            parent.put(keys.get(i), keys.get(i));
+            mst.addNode(keys.get(i));
         }
 
-        for (Edge<T> e : edges) {
+        for (int i = 0; i < edges.size(); i++) {
+            Edge<T> e = edges.get(i);
             T ru = find(parent, e.source);
             T rv = find(parent, e.dest);
             if (!ru.equals(rv)) {
@@ -81,7 +84,7 @@ public class GraphNotOriented<T> extends Graph<T> {
     // Albero di copertura minimo della componente connessa che contiene radix
     public GraphNotOriented<T> prim(T radix) {
         if (!nodes.containsKey(radix)) {
-            throw new IllegalArgumentException("Graphs.Nodo radice inesistente: " + radix);
+            throw new IllegalArgumentException("Nodo radice inesistente: " + radix);
         }
 
         GraphNotOriented<T> mst = new GraphNotOriented<>();
@@ -94,9 +97,11 @@ public class GraphNotOriented<T> extends Graph<T> {
             T from = null;
             Adiacenza<T> migliore = null;
             ArrayList<T> ins = new ArrayList<>(inseriti);
-            for (T u : ins) {
+            for (int i = 0; i < ins.size(); i++) {
+                T u = ins.get(i);
                 ArrayList<Adiacenza<T>> adj = new ArrayList<>(nodes.get(u).values());
-                for (Adiacenza<T> a : adj) {
+                for (int j = 0; j < adj.size(); j++) {
+                    Adiacenza<T> a = adj.get(j);
                     if (!inseriti.contains(a.getNodo())
                             && (migliore == null || a.getPeso() < migliore.getPeso())) {
                         from = u;

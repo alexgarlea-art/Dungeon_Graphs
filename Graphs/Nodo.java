@@ -3,8 +3,8 @@ package Graphs;
 import java.util.HashMap;
 
 public class Nodo<T> {
-    private final T value;
-    private final HashMap<T, Float> adjacencies;
+    private T value;
+    private HashMap<T, Float> adjacencies;
 
     public Nodo(T v) {
         this.value = v;
@@ -27,15 +27,15 @@ public class Nodo<T> {
     @Override
     public boolean equals(Object key) {
         if (this == key) return true;
-        if (!(key instanceof Nodo)) {
+        if (!(key instanceof Nodo<?>)) {
             return false;
         }
-        Nodo<T> altro = (Nodo<T>) key;
-        return value.equals(altro.value);
+        Nodo<?> altro = (Nodo<?>) key;
+        return value == null ? altro.value == null : value.equals(altro.value);
     }
 
     @Override
     public int hashCode() {
-        return value.hashCode();
+        return value == null ? 0 : value.hashCode();
     }
 }

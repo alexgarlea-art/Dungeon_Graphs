@@ -1,148 +1,136 @@
-import TCPDemo.Client;
-import TCPDemo.DungeonMap;
+package TCPdemo;
 
-private static final String HOST = "localhost"; // verificare: TCPDemo.Client usa .44
-private static final int PORTA = 9000;
+import Graphs.DungeonMap;
+import Graphs.NodeMap;
+import UDPdemo.UdpListenerThread;
 
-void main(String[] args) throws IOException {
+import java.io.IOException;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Random;
+import java.util.Set;
 
-    int personaggio = args.length > 0 ? Integer.parseInt(args[0]) : 0;
+import UDPdemo.Client;
 
-    if (personaggio < 0 || personaggio > 2) {
-        throw new IllegalArgumentException("Il personaggio deve essere 0, 1 o 2");
+public class MapClient {
+
+    private static final String HOST = "127.0.0.1";
+    private static final int PORTA = 9000;
+
+    /** Argomenti facoltativi: host porta personaggio target|esplora */
+    public static void main(String[] args) throws IOException {
+        String host = args.length > 0 ? args[0] : HOST;
+        int porta = args.length > 1 ? Integer.parseInt(args[1]) : PORTA;
+        int personaggio = args.length > 2 ? Integer.parseInt(args[2]) : new Random().nextInt(7);
+        boolean esplora = args.length > 3 && args[3].equalsIgnoreCase("esplora");
+
+        try (Client client = new Client()) {
+            client.start(host, porta);
+            DungeonMap mappa = client.login(personaggio);
+            UdpListenerThread udp = client.getUdpThread();
+
+            System.out.println("Personaggio " + personaggio + " collegato (porta UDP " + client.getPortaUdp() + ").");
+            System.out.println("Mappa ricevuta:\n" + mappa);
+
+            if (mappa.getNodes().isEmpty()) {
+                throw new IllegalStateException("La mappa non contiene nodi");
+            }
+
+            try {
+                leggiStato(client.readMessage());
+                System.out.println("Posizione iniziale: " + posizione + " | Pareti: " + pareti);
+
+                if (esplora) {
+                    esplora(client, udp, mappa);
+                } else {
+                    segui(client, udp, mappa);
+                }
+            } catch (IOException e) {
+                if (udp.isAlivePlayer()) {
+                    throw e;
+                }
+            }
+
+            System.out.println("Fine sessione -> punti=" + udp.getPunti() + ", stato=" + udp.getStato());
+
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (IllegalArgumentException e) {
+            throw new IOException("Messaggio del server non valido: " + e.getMessage(), e);
+        }
     }
 
-    try (Client client = new Client()) {
+    // Ultima situazione comunicata dal server
+    private static String posizione;
+    private static String pareti;
 
-        // Connessione e login
-        client.start(HOST, PORTA);
-        DungeonMap mappa = client.login(personaggio);
-
-        IO.println("Personaggio " + personaggio + " collegato.");
-        IO.println("Mappa ricevuta:");
-        IO.println(mappa);
-
-        if (mappa.getNodes().isEmpty()) {
-            throw new IllegalStateException("La mappa non contiene nodi");
+    /** START|OK|ERROR,colonna,riga,pareti; restituisce il primo campo. */
+    private static String leggiStato(String messaggio) throws IOException {
+        String[] parti = messaggio == null ? new String[0] : messaggio.split(",", -1);
+        if (parti.length < 3 || !parti[0].trim().matches("START|OK|ERROR")) {
+            throw new IOException("Messaggio non valido: " + messaggio);
         }
+        posizione = NodeMap.buildId(
+                Integer.parseInt(parti[2].trim()), Integer.parseInt(parti[1].trim()));
+        pareti = parti.length > 3 ? parti[parti.length - 1].trim() : "";
+        return parti[0].trim();
+    }
 
-        // Ricezione START,c,r
-        String messaggio = client.readMessage();
-
-        if (messaggio == null || !messaggio.startsWith("START,")) {
-            throw new IOException("Atteso START,c,r, ricevuto: " + messaggio);
+    /** Un passo lungo il grafo: tra nodi adiacenti il corridoio è dritto e senza muri. */
+    private static void muovi(Client client, DungeonMap mappa, String destinazione)
+            throws IOException, InterruptedException {
+        List<String> percorso = mappa.shortestPath(posizione, destinazione);
+        if (percorso.size() < 2) {
+            throw new IOException("Nessun percorso da " + posizione + " a " + destinazione);
         }
-
-        String posizione = leggiPosizione(messaggio);
-
-        if (mappa.doesntContainNode(posizione)) {
-            throw new IOException("Posizione iniziale non presente nella mappa: " + posizione);
+        NodeMap passo = new NodeMap(percorso.get(1));
+        String risposta = client.move(passo.getColonna(), passo.getRiga());
+        System.out.println("move," + passo.getColonna() + "," + passo.getRiga() + " -> " + risposta);
+        boolean errore = leggiStato(risposta).equals("ERROR");
+        if (!mappa.containsNode(posizione)) {
+            throw new IOException("Posizione non presente nella mappa: " + posizione);
         }
+        Thread.sleep(errore ? 1000 : 100);
+    }
 
-        IO.println("Posizione iniziale: " + posizione);
+    /** Visita tutti i nodi raggiungibili, scegliendo ogni volta il più vicino. */
+    private static void esplora(Client client, UdpListenerThread udp, DungeonMap mappa)
+            throws IOException, InterruptedException {
+        Set<String> daVisitare = new HashSet<>(mappa.getNodes());
+        while (udp.isAlivePlayer()) {
+            daVisitare.remove(posizione);
+            var distanze = mappa.distancesFrom(posizione);
+            daVisitare.removeIf(n -> Float.isInfinite(distanze.get(n).getDistance()));
+            if (daVisitare.isEmpty()) {
+                System.out.println("Esplorazione completata");
+                return;
+            }
+            String vicino = Collections.min(daVisitare,
+                    Comparator.comparingDouble((String n) -> distanze.get(n).getDistance()));
+            muovi(client, mappa, vicino);
+        }
+    }
 
-        // Ciclo principale: ricezione degli obiettivi
-        while (true) {
-
-            String target = client.readMessage();
-
+    private static void segui(Client client, UdpListenerThread udp, DungeonMap mappa)
+            throws IOException, InterruptedException {
+        long versioneGestita = 0;
+        while (udp.isAlivePlayer()) {
+            UdpListenerThread.Target target = udp.awaitNextTarget(versioneGestita);
             if (target == null) {
-                throw new IOException("Connessione chiusa dal server");
+                return;
             }
-
-            if (!target.startsWith("TARGET,")) {
-                throw new IOException("Messaggio TARGET non valido: " + target);
-            }
-
-            String destinazione = leggiPosizione(target);
-
-            IO.println();
-            IO.println("Nuovo obiettivo: " + destinazione);
-
-            if (mappa.doesntContainNode(destinazione)) {
-                IO.println("Obiettivo fuori dalla mappa: " + destinazione);
-                break;
-            }
-
-            if (posizione.equals(destinazione)) {
-                IO.println("L'obiettivo coincide con la posizione corrente.");
+            versioneGestita = target.versione();
+            // Un punto fuori dal dungeon farebbe schiantare il personaggio: non va inviato.
+            if (!mappa.containsNode(target.id())) {
+                System.out.println("Obiettivo fuori dalla mappa: " + target.id());
                 continue;
             }
-
-            List<String> percorso = mappa.shortestPath(posizione, destinazione);
-
-            if (percorso.size() < 2) {
-                IO.println("Nessun percorso disponibile da " + posizione + " a " + destinazione);
-                break;
-            }
-
-            IO.println("Percorso: " + percorso);
-
-            boolean nuovoTarget = false;
-
-            // Esecuzione del percorso (il nodo 0 è la posizione attuale)
-            for (int i = 1; i < percorso.size() && !nuovoTarget; i++) {
-
-                NodeMap passo = new NodeMap(percorso.get(i));
-                String comando = "move," + passo.getColonna() + "," + passo.getRiga();
-
-                String risposta = client.sendCommand(comando);
-                IO.println(comando + " -> " + risposta);
-
-                // Va controllato prima del parsing: un ERROR può non avere coordinate.
-                // La posizione resta invariata.
-                if (risposta.startsWith("ERROR")) {
-                    IO.println("Movimento non valido: " + risposta);
-                    break;
-                }
-
-                String stato = risposta.split(",")[0];
-
-                switch (stato) {
-                    case "OK" -> {
-                        posizione = leggiPosizione(risposta);
-                        IO.println("Posizione aggiornata: " + posizione);
-                    }
-                    case "SUCCESS" -> {
-                        posizione = leggiPosizione(risposta);
-                        IO.println("Obiettivo raggiunto! Posizione: " + posizione);
-                        nuovoTarget = true;
-                    }
-                    case "FAIL" -> {
-                        posizione = leggiPosizione(risposta);
-                        IO.println("Un altro personaggio ha raggiunto l'obiettivo. Posizione: "
-                                + posizione);
-                        nuovoTarget = true;
-                    }
-                    default -> throw new IOException("Risposta sconosciuta dal server: " + risposta);
-                }
-
-                if (!nuovoTarget) {
-                    try {
-                        Thread.sleep(500);
-                    } catch (InterruptedException e) {
-                        Thread.currentThread().interrupt();
-                        return;
-                    }
-                }
+            while (udp.isAlivePlayer() && udp.getTargetVersion() == versioneGestita
+                    && !posizione.equals(target.id())) {
+                muovi(client, mappa, target.id());
             }
         }
-
-    } catch (NumberFormatException e) {
-        throw new IOException("Coordinate ricevute dal server non valide", e);
     }
-}
-
-// Estrae l'id del nodo da un messaggio nel formato TIPO,colonna,riga
-private static String leggiPosizione(String messaggio) throws IOException {
-    String[] parti = messaggio.split(",");
-
-    if (parti.length != 3) {
-        throw new IOException("Messaggio non valido: " + messaggio);
-    }
-
-    int colonna = Integer.parseInt(parti[1].trim());
-    int riga = Integer.parseInt(parti[2].trim());
-
-    return NodeMap.buildId(riga, colonna);
 }

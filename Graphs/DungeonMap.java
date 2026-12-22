@@ -1,4 +1,4 @@
-package TCPDemo;
+package Graphs;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -21,7 +21,8 @@ public final class DungeonMap {
         }
 
         DungeonMap mappa = new DungeonMap();
-        String[] nodi = testo.trim().split("]");
+        String[] nodi = testo.trim().split("\\]");
+    
 
         for (String nodoTesto : nodi) {
             nodoTesto = nodoTesto.trim();
@@ -32,7 +33,7 @@ public final class DungeonMap {
             int parentesi = nodoTesto.indexOf('[');
             if (parentesi < 0) {
                 throw new IllegalArgumentException(
-                        "Graphs.Nodo senza lista di adiacenze: " + nodoTesto);
+                        "Nodo senza lista di adiacenze: " + nodoTesto);
             }
 
             String sorgente = nodoTesto.substring(0, parentesi).trim();
@@ -49,7 +50,7 @@ public final class DungeonMap {
                 String[] dati = adiacenza.trim().split(":");
                 if (dati.length != 2) {
                     throw new IllegalArgumentException(
-                            "Graphs.Adiacenza non valida '" + adiacenza
+                            "Adiacenza non valida '" + adiacenza
                                     + "' nel nodo " + sorgente);
                 }
 
@@ -84,8 +85,8 @@ public final class DungeonMap {
         }
     }
 
-    public boolean doesntContainNode(String id) {
-        return !graph.nodes.containsKey(id);
+    public boolean containsNode(String id) {
+        return graph.nodes.containsKey(id);
     }
 
     public List<String> getNodes() {
@@ -93,13 +94,13 @@ public final class DungeonMap {
     }
 
     public List<String> shortestPath(String partenza, String destinazione) {
-        if (doesntContainNode(partenza)) {
+        if (!containsNode(partenza)) {
             throw new IllegalArgumentException(
-                    "Graphs.Nodo sorgente inesistente: " + partenza);
+                    "Nodo sorgente inesistente: " + partenza);
         }
-        if (doesntContainNode(destinazione)) {
+        if (!containsNode(destinazione)) {
             throw new IllegalArgumentException(
-                    "Graphs.Nodo destinazione inesistente: " + destinazione);
+                    "Nodo destinazione inesistente: " + destinazione);
         }
 
         HashMap<String, Distance<String>> distanze = graph.dijkstra(partenza);
@@ -114,7 +115,7 @@ public final class DungeonMap {
         String corrente = destinazione;
 
         while (corrente != null) {
-            percorso.addFirst(corrente);
+            percorso.add(0, corrente);
             if (corrente.equals(partenza)) {
                 break;
             }
@@ -123,7 +124,7 @@ public final class DungeonMap {
             corrente = informazioni == null ? null : informazioni.getPrev();
         }
 
-        if (percorso.isEmpty() || !percorso.getFirst().equals(partenza)) {
+        if (percorso.isEmpty() || !percorso.get(0).equals(partenza)) {
             return new ArrayList<>();
         }
 
@@ -131,9 +132,9 @@ public final class DungeonMap {
     }
 
     public GraphNotOriented<String> minimumSpanningTreeFrom(String radice) {
-        if (doesntContainNode(radice)) {
+        if (!containsNode(radice)) {
             throw new IllegalArgumentException(
-                    "Graphs.Nodo radice inesistente nella mappa: " + radice);
+                    "Nodo radice inesistente nella mappa: " + radice);
         }
 
         GraphNotOriented<String> grafoNonOrientato =

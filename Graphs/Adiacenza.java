@@ -1,8 +1,8 @@
 package Graphs;
 
 public class Adiacenza<T> {
-    private final T nodo;
-    private final float peso;
+    private T nodo;
+    private float peso;
 
     public Adiacenza(T n, float peso) {
         this.nodo = n;
