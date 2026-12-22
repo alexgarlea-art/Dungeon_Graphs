@@ -80,7 +80,7 @@ public class MapClient {
 
     /** Un passo lungo il grafo: tra nodi adiacenti il corridoio è dritto e senza muri. */
     private static void muovi(Client client, DungeonMap mappa, String destinazione)
-            throws IOException, InterruptedException {
+            throws IOException {
         List<String> percorso = mappa.shortestPath(posizione, destinazione);
         if (percorso.size() < 2) {
             throw new IOException("Nessun percorso da " + posizione + " a " + destinazione);
@@ -88,16 +88,15 @@ public class MapClient {
         NodeMap passo = new NodeMap(percorso.get(1));
         String risposta = client.move(passo.getColonna(), passo.getRiga());
         System.out.println("move," + passo.getColonna() + "," + passo.getRiga() + " -> " + risposta);
-        boolean errore = leggiStato(risposta).equals("ERROR");
+        leggiStato(risposta);
         if (!mappa.containsNode(posizione)) {
             throw new IOException("Posizione non presente nella mappa: " + posizione);
         }
-        Thread.sleep(errore ? 1000 : 100);
     }
 
     /** Visita tutti i nodi raggiungibili, scegliendo ogni volta il più vicino. */
     private static void esplora(Client client, UdpListenerThread udp, DungeonMap mappa)
-            throws IOException, InterruptedException {
+            throws IOException {
         Set<String> daVisitare = new HashSet<>(mappa.getNodes());
         while (udp.isAlivePlayer()) {
             daVisitare.remove(posizione);
